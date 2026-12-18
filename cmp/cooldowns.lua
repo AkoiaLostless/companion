@@ -108,8 +108,9 @@ end
 
 -- The rows for `list` (entries shaped as tm.jaList's), keeping those `on`
 -- accepts and you have learned, and leaving a ready one out under
--- cd_hide_ready. The Summoner HUD keeps ready dials and can recognize pet
--- command recasts even when the client has no avatar commands available.
+-- cd_hide_ready unless alwaysShowReady. hasAbility, if given, lists an
+-- entry the client has not reported as learned (SMN's Blood Pact recasts
+-- while the avatar's commands are missing).
 tm.jaBuild = function(list, on, alwaysShowReady, hasAbility)
     local left, total, p, d = readRecasts()
     local rows = {}
