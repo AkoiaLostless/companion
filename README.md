@@ -56,7 +56,7 @@ one HUD for every pet.
   your maneuvers are adding through your attachments right now (ATT +6%, STR +4 and so
   on), so it is always in the same place. It only appears while a maneuver is adding
   something. An attachment note, like Flame Holder's warning that the weaponskill will
-  use up your Fire maneuvers, sits between Cooldowns and Stats. **what maneuvers give**
+  use up your Fire maneuvers, sits between Cooldowns and Stats. **stat display**
   on the Settings tab turns the Stats line off.
 - **Loadout tab.** Head, frame and every attachment with its live modifier values, plus
   capacity per element. Saved attachment sets with a preview and a confirmed apply,

@@ -516,7 +516,7 @@ local function displayView()
            'Show the target\'s name and HP under the vitals while it fights.')
     toggle('weaponskill prediction', 'show_ws',
            'The WS line on the Status tab, and the weaponskill on the compact\nstrip. Off hides it only: it is still predicted and logged.')
-    toggle('what maneuvers give', 'show_gives',
+    toggle('stat display', 'show_gives',
            'The Stats line on the Status tab: what your maneuvers are adding\nright now.')
     toggle('oil counts', 'show_oils',
            'The oils line on the Status tab, and its warning when you have none.')
