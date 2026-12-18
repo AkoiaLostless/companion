@@ -327,6 +327,8 @@ Companion stands on other people's work:
   — the Puppetmaster HUD Companion is built from. Everything on the Puppetmaster side but
   the gear-aware stat read, the lighter frame, the cooldown grid and the Stats line is
   theirs.
+- **Zlaid** — the Summoner dashboard (bars with damage feedback, Ward timers, clock
+  dials and its settings) and the idle automaton alert.
 - **PetsReborn** (Zaldas) — the idea of one pet window for every pet job, and of listing
   recasts by name with green for ready. Companion borrows those ideas only. None of PetsReborn's code, data, fonts or images is in Companion, which is why
   Companion can stay under the MIT License while PetsReborn is GPL-3.0.
