@@ -66,9 +66,9 @@ tm.own, tm.draw = 1, 1
 -- ImGui's base font size, read with the scale: tm.px and tm.dpx run for every
 -- string of every frame. nil until the first rescale, and they read it live.
 tm.fontBase = nil
-tm.rescale = function()
+tm.rescale = function(multiplier)
     local st = imgui.GetStyle()
-    tm.own  = (config.ui_scale or 100) / 100
+    tm.own  = (config.ui_scale or 100) / 100 * (multiplier or 1)
     -- nil-safe: an Ashita older than 4.2.0.1 has neither field.
     tm.draw = tm.own * (st.FontScaleMain or 1) * (st.FontScaleDpi or 1)
     tm.fontBase = st.FontSizeBase
@@ -328,24 +328,24 @@ local function darkOf(col)
     return d
 end
 
--- One bar: a rounded track and a left-dark-to-colour fill. The label, if
--- any, before it at label size; the value, if any, after it. h defaults to
--- 0.6 of the base size - 8 px at the default 13. On tm so the header's
--- target row and the compact strip draw the same bar.
-tm.bar = function(label, frac, overlay, col, barW, h)
-    if label ~= nil then
-        tm.text('label', COL_DIM, label)
-        imgui.SameLine()
-    end
+-- Paint the same track and fill at either a widget cursor or fixed bounds.
+local function barAt(dl, x, y, barW, h, frac, col)
     frac = math.max(0, math.min(1, frac or 0))
-    h = h or tm.s(math.floor(imgui.GetStyle().FontSizeBase * 0.6 + 0.5))
-    local x, y = imgui.GetCursorScreenPos()
-    local dl = imgui.GetWindowDrawList()
     dl:AddRectFilled({ x, y }, { x + barW, y + h }, tm.u32(tm.col.track), h / 2)
     if frac > 0 then
         dl:AddRectFilledMultiColor({ x, y }, { x + barW * frac, y + h },
                                    tm.u32(darkOf(col)), tm.u32(col), tm.u32(col), tm.u32(darkOf(col)))
     end
+end
+
+tm.bar = function(label, frac, overlay, col, barW, h)
+    if label ~= nil then
+        tm.text('label', COL_DIM, label)
+        imgui.SameLine()
+    end
+    h = h or tm.s(math.floor(imgui.GetStyle().FontSizeBase * 0.6 + 0.5))
+    local x, y = imgui.GetCursorScreenPos()
+    barAt(imgui.GetWindowDrawList(), x, y, barW, h, frac, col)
     imgui.Dummy({ barW, h })
     if overlay ~= nil then
         imgui.SameLine()
@@ -1155,6 +1155,6 @@ end
 return { EL_COLOR = EL_COLOR, COL_GOOD = COL_GOOD, COL_WARN = COL_WARN, COL_BAD = COL_BAD,
          COL_DIM = COL_DIM, COL_TEXT = COL_TEXT, COL_MP = COL_MP, COL_TP = COL_TP,
          COL_TPUP = COL_TPUP, COL_MOB = COL_MOB, HUD_FLAGS = HUD_FLAGS,
-         hudPad = hudPad, hudInner = hudInner, hudText = hudText, tip = tip, vitals = vitals,
-         elementIcon = elementIcon, petStatusStrip = petStatusStrip, resetIcons = resetIcons,
+         hudPad = hudPad, hudInner = hudInner, hudText = hudText, tip = tip, vitals = vitals, barAt = barAt,
+         elementIcon = elementIcon, statusIcon = statusIcon, petStatusStrip = petStatusStrip, resetIcons = resetIcons,
          abilityCell = abilityCell, cellW = cellW, abilityArt = abilityArt }

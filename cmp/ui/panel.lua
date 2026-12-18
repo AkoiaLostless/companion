@@ -1060,7 +1060,6 @@ local function drawHeader(pet, overload)
         tm.text('text', COL_DIM, 'no automaton out')
         tm.tabButtons()
     end
-    imgui.Separator()
 end
 
 -- The bodies the selected tab asks for, in tab order; 'all' draws every one.
@@ -1091,7 +1090,21 @@ end
 
 -- The full panel in its own window. Answers false when Begin does - draw()
 -- then stops, what-if window included - else true and the window's position.
+local idlePetAlertAt
+local idlePetRed = { 0.65, 0, 0, 1 }
+local idlePetBlack = { 0, 0, 0, 1 }
+local headerHeight = {}
+
 local function drawFull()
+    local background
+    local player = tm.tab == 'status' and GetPlayerEntity()
+    if player and player.Status == 1 and tm.petTarget == 0 and tm.deployTo == nil then
+        local now = os.clock()
+        idlePetAlertAt = idlePetAlertAt or now
+        background = math.floor(now - idlePetAlertAt) % 2 == 0 and idlePetRed or idlePetBlack
+    else
+        idlePetAlertAt = nil
+    end
     -- The panel: XIUI's rounding and padding, a flat translucent background so
     -- the text reads over a busy zone. Six vars and two colours, popped after End.
     tm.panelPush()
@@ -1104,9 +1117,20 @@ local function drawFull()
 
     local maneuvers, overload = activeManeuvers()
     local pet = petInfo()
-    drawHeader(pet, overload)
-    drawTabs(pet, maneuvers, overload)
     local x, y = imgui.GetWindowPos()
+    local hasPet = pet ~= nil
+    -- Use the previous layout so the fill is drawn behind the header widgets.
+    if background and headerHeight[hasPet] then
+        local width = imgui.GetWindowSize()
+        imgui.GetWindowDrawList():AddRectFilled(
+            { x, y }, { x + width, y + headerHeight[hasPet] },
+            tm.u32(background), tm.s(6), ImDrawFlags_RoundCornersTop or 0)
+    end
+    drawHeader(pet, overload)
+    local _, headerEnd = imgui.GetCursorScreenPos()
+    headerHeight[hasPet] = headerEnd - y - imgui.GetStyle().ItemSpacing.y
+    imgui.Separator()
+    drawTabs(pet, maneuvers, overload)
     imgui.End()
     tm.panelPop()
     return true, x, y
@@ -1141,6 +1165,7 @@ local function draw()
     tm.rescaleSide()
     local mainX, mainY = nil, nil
     if config.compact then
+        idlePetAlertAt = nil
         mainX, mainY = tm.drawCompact()
     else
         local open

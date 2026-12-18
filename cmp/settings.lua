@@ -47,6 +47,17 @@ local PERSIST = {
     cd_dials          = { 'bool' },
     cd_list           = { 'bool' },
     pet_window        = { 'bool' },
+    smn_scale         = { 'int', 50, 200 },
+    smn_bar_width     = { 'int', 240, 800 },
+    smn_bar_height    = { 'int', 8, 24 },
+    smn_show_mp       = { 'bool' },
+    smn_show_eta      = { 'bool' },
+    smn_ward_text_pct = { 'int', 20, 200 },
+    smn_effect_pct    = { 'int', 20, 200 },
+    smn_target_tick_pct = { 'int', 50, 200 },
+    smn_recast_pct    = { 'int', 50, 200 },
+    smn_feedback_pct  = { 'int', 50, 200 },
+    smn_radius_pct    = { 'int', 75, 150 },
     charm_check       = { 'bool' },
     cd_activate       = { 'bool' },
     cd_dea            = { 'bool' },
@@ -88,6 +99,36 @@ local ORDER = {}
 for k in pairs(PERSIST) do ORDER[#ORDER + 1] = k end
 table.sort(ORDER)   -- a stable file, so a diff of one means something
 
+local smnProfiles = {}
+local smnKeys = {}
+for _, key in ipairs(ORDER) do
+    if key:match('^smn_') then smnKeys[#smnKeys + 1] = key end
+end
+
+tm.smnProfile = function(slot, save)
+    if save then
+        local profile = {}
+        for _, key in ipairs(smnKeys) do profile[key] = config[key] end
+        smnProfiles[slot] = profile
+    elseif smnProfiles[slot] then
+        for key, value in pairs(smnProfiles[slot]) do config[key] = value end
+    else
+        return false
+    end
+    return true
+end
+
+local function decode(spec, value)
+    if spec[1] == 'bool' then
+        if value == 'true' or value == 'false' then return value == 'true' end
+        return
+    end
+    local n = tonumber(value)
+    if n and n == n and n > -math.huge and n < math.huge then
+        return math.max(spec[2], math.min(spec[3], math.floor(n)))
+    end
+end
+
 tm.settingsPath = function()
     return ('%s/config/addons/companion/settings.txt'):format(tm.installRoot())
 end
@@ -105,6 +146,16 @@ tm.saveSettings = function()
                         '# Delete this file to go back to the defaults in cmp/config.lua.\n' }
         for _, k in ipairs(ORDER) do
             lines[#lines + 1] = ('%s = %s\n'):format(k, tostring(config[k]))
+        end
+        for slot = 1, 3 do
+            local profile = smnProfiles[slot]
+            if profile then
+                for _, key in ipairs(smnKeys) do
+                    if profile[key] ~= nil then
+                        lines[#lines + 1] = ('profile_%d_%s = %s\n'):format(slot, key, tostring(profile[key]))
+                    end
+                end
+            end
         end
         for _, el in ipairs(STAT_KEYS) do
             local v = config.stat_check[el]
@@ -132,6 +183,7 @@ tm.loadSettings = function()
     return safe(function()
         local f = io.open(tm.settingsPath(), 'r')
         if f == nil then return false end
+        smnProfiles = {}
         for line in f:lines() do
             local k, v = line:match('^%s*([%w_]+)%s*=%s*(.-)%s*$')
             local spec = k and PERSIST[k] or nil
@@ -144,15 +196,17 @@ tm.loadSettings = function()
                     config.stat_check[el] = math.floor(n)
                 end
             elseif spec ~= nil then
-                if spec[1] == 'bool' then
-                    if v == 'true' or v == 'false' then config[k] = (v == 'true') end
-                else
-                    local n = tonumber(v)
-                    -- n == n is false for NaN, and the infinities survive
-                    -- math.floor. Either would poison every layout number
-                    -- and then write itself back as 'nan' / 'inf'.
-                    if n ~= nil and n == n and n > -math.huge and n < math.huge then
-                        config[k] = math.max(spec[2], math.min(spec[3], math.floor(n)))
+                local value = decode(spec, v)
+                if value ~= nil then config[k] = value end
+            elseif k then
+                local slot, key = k:match('^profile_([123])_(smn_%w[%w_]*)$')
+                local profileSpec = key and PERSIST[key]
+                if profileSpec then
+                    local value = decode(profileSpec, v)
+                    if value ~= nil then
+                        slot = tonumber(slot)
+                        smnProfiles[slot] = smnProfiles[slot] or {}
+                        smnProfiles[slot][key] = value
                     end
                 end
             end

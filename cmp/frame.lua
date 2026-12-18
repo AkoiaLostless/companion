@@ -293,6 +293,7 @@ function model()
     end
     if tm.demo == nil and tm.petRefresh() then
         snap.is_pup, snap.other, tm.view = false, true, 'pet'
+        snap.summoner = tm.petView.listKind == 'avatar'
         return true
     end
     snap.other, tm.view = false, 'pup'

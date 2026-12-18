@@ -108,15 +108,15 @@ end
 
 -- The rows for `list` (entries shaped as tm.jaList's), keeping those `on`
 -- accepts and you have learned, and leaving a ready one out under
--- cd_hide_ready. The other pet jobs' window (cmp/pets.lua) builds its rows
--- here too, from its own lists.
-tm.jaBuild = function(list, on)
+-- cd_hide_ready. The Summoner HUD keeps ready dials and can recognize pet
+-- command recasts even when the client has no avatar commands available.
+tm.jaBuild = function(list, on, alwaysShowReady, hasAbility)
     local left, total, p, d = readRecasts()
     local rows = {}
     for _, ja in ipairs(list) do
         local rem = left[ja.timer]
-        if on(ja) and learned(d, p, ja)
-           and (rem ~= nil or not config.cd_hide_ready) then
+        if on(ja) and ((hasAbility and hasAbility(ja)) or learned(d, p, ja))
+           and (rem ~= nil or alwaysShowReady or not config.cd_hide_ready) then
             rows[#rows + 1] = { key = ja.key, label = ja.label, short = ja.short, name = ja.name,
                                 state = (rem ~= nil) and 'counting' or 'ready',
                                 remaining = rem, total = total[ja.timer] }

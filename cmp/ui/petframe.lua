@@ -8,6 +8,7 @@ local imgui = require('imgui')
 local config = require('cmp.config')
 local tm = require('cmp.state')
 local SF = require('cmp.ui.surface')
+local SMN = require('cmp.ui.summoner')
 local COL_TEXT, COL_DIM, COL_GOOD, COL_WARN, COL_BAD = SF.COL_TEXT, SF.COL_DIM, SF.COL_GOOD, SF.COL_WARN, SF.COL_BAD
 local COL_MP, COL_TP, COL_TPUP, HUD_FLAGS = SF.COL_MP, SF.COL_TP, SF.COL_TPUP, SF.HUD_FLAGS
 local hudPad, hudInner, tip = SF.hudPad, SF.hudInner, SF.tip
@@ -16,18 +17,15 @@ local petStatusStrip = SF.petStatusStrip
 -- The window's width at 100%, against the panel's config.base_width.
 local PET_WIDTH = 420
 
-local KIND_TAG = { jug = 'Jug', charmed = 'Charmed', avatar = 'Avatar', wyvern = 'Wyvern' }
-local NO_PET = { charmed = 'No Pet Out', avatar = 'No Avatar Out', wyvern = 'No Wyvern Out' }
+local KIND_TAG = { jug = 'Jug', charmed = 'Charmed', wyvern = 'Wyvern' }
+local NO_PET = { charmed = 'No Pet Out', wyvern = 'No Wyvern Out' }
 
 -- The tag after the name is a bubble, light green for a jug pet and gold for
 -- a charmed one, so which kind is out reads at a glance. Avatar and wyvern
 -- tags stay plain.
 local KIND_EDGE = { jug = { 0.55, 0.90, 0.55, 1.0 }, charmed = { 1.00, 0.80, 0.30, 1.0 } }
 
--- HP and TP, and MP when the pet has a pool to show: an avatar always (its MP
--- is yours, but a summoner reads it there), anything else only once it
--- reports some. A wyvern or a jug with no MP gets two wider bars, not an
--- empty third.
+-- A wyvern or BST pet gets an MP bar once it reports a pool.
 local function vitals(pet, showMp)
     local pad  = imgui.GetStyle().ItemSpacing.x
     local n    = showMp and 3 or 2
@@ -114,7 +112,7 @@ local function body(v)
             tagText(v.kind)
         end
         timerText(v.timer)
-        vitals(pet, v.kind == 'avatar' or (pet.mpp or 0) > 0)
+        vitals(pet, (pet.mpp or 0) > 0)
         petStatusStrip()
         tm.targetRow()
     elseif v.kind ~= nil then
@@ -135,18 +133,24 @@ end
 local function draw()
     local v = tm.petView
     if v == nil then return end
-    tm.rescale()
+    local summoner = v.listKind == 'avatar'
+    tm.rescale(summoner and config.smn_scale / 100)
     local width = config.base_width
     config.base_width = PET_WIDTH
     tm.panelPush()
-    imgui.SetNextWindowSize({ tm.s(PET_WIDTH), 0 }, ImGuiCond_FirstUseEver)
+    local initialWidth = tm.s(PET_WIDTH)
+    if summoner then
+        initialWidth = tm.s(config.smn_bar_width) / 0.9 + 2 * hudPad()
+    end
+    imgui.SetNextWindowSize({ initialWidth, 0 }, ImGuiCond_FirstUseEver)
     local ok, err = true, nil
     if imgui.Begin('companion', nil, HUD_FLAGS) then
-        ok, err = pcall(body, v)
+        ok, err = pcall(summoner and SMN.draw or body, v)
     end
     imgui.End()
     tm.panelPop()
     config.base_width = width
+    if summoner then tm.rescale() end
     if not ok then error(err, 0) end
 end
 

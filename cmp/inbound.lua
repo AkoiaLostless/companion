@@ -26,6 +26,7 @@ local reconcile, formSkillchain, rawResonance, liveResonance = B.reconcile, B.fo
 local T  = require('cmp.timers')
 local noteUse, timersClear = T.noteUse, T.timersClear
 local P  = require('cmp.pet')
+local wards = require('cmp.wards')
 local MSG_STATUS_OFF, MSG_DEATH, petEffects, clearPetEffects = P.MSG_STATUS_OFF, P.MSG_DEATH, P.petEffects, P.clearPetEffects
 local notePetStatus = P.notePetStatus
 -- Tables with a stable identity (see cmp/state.lua), so safe to alias here.
@@ -412,7 +413,7 @@ end
 
 -- 0x028, statuses landing on every mob in the packet, and whether the action
 -- puts one of us on that mob's enmity list.
-local function noteMobEffects(act, isSelf, isMine)
+local function noteMobEffects(act, isSelf, isMine, onlyTarget)
     -- 'party' is a member's action (the render snapshot carries their
     -- ids): on the enmity list TryEnhance walks, as ours are.
     local who = (isMine and 'pet') or (isSelf and 'you')
@@ -428,7 +429,8 @@ local function noteMobEffects(act, isSelf, isMine)
     local spell = (act.category == CAT_MAGIC) and act.param or nil
     for _, tgt in ipairs(act.targets) do
         local id = tgt.server_id
-        if id ~= 0 and id ~= snap.self_id and id ~= snap.pet_id then
+        if id ~= 0 and id ~= snap.self_id and id ~= snap.pet_id
+           and (onlyTarget == nil or onlyTarget == id) then
             -- Anything OURS landing on it puts us on its enmity list, and
             -- from there the Regen target exists again. A stranger's does
             -- not: the list TryEnhance reads is only ever searched for the
@@ -436,7 +438,7 @@ local function noteMobEffects(act, isSelf, isMine)
             -- well: a Deploy onto a mob one of us has already hit is not
             -- a Deploy onto an empty list - the master hits it, deploys,
             -- and the server still casts Regen.
-            if who ~= 'other' and blow then
+            if onlyTarget == nil and who ~= 'other' and blow then
                 tm.touched[id] = os.clock()
                 if tm.deployTo == id then tm.deployTo = nil end
             end
@@ -818,6 +820,7 @@ local function onOtherPet(data)
     if isSelf or isMine then tm.modelDirty = true end
     if snap.pet_id == 0 then return end
     if isMine then
+        if snap.summoner then wards.observe(act, snap.self_id) end
         -- Whatever it swings at, breathes on or blood-pacts. Not you, not
         -- itself and not the party, which is where its heals and buffs go.
         local t = act.targets[1]
@@ -827,6 +830,39 @@ local function onOtherPet(data)
         end
     end
     notePetEffects(act, isMine)
+    if snap.summoner then
+        if tm.petTarget ~= 0 then noteMobEffects(act, isSelf, isMine, tm.petTarget) end
+        -- The renderer converts HP changes to percentage points. Keep attack
+        -- attribution for the two visible entities between HP samples.
+        tm.smnHpActions = tm.smnHpActions or {}
+        local category = act.category
+        if category == 1 or category == 2 or category == CAT_WS or category == CAT_MAGIC
+           or category == CAT_ABILITY or category == CAT_MOBSKILL or category == CAT_AVATAR then
+            local now = os.clock()
+            for _, target in ipairs(act.targets) do
+                local id = target.server_id
+                local key = id == snap.pet_id and 'avatar' or (id == tm.petTarget and 'enemy')
+                if key and act.actor_id ~= id then
+                    local sample = tm.smnHpActions[key]
+                    if not sample or sample.id ~= id or now - sample.at > 2 then
+                        sample = { id = id }
+                        tm.smnHpActions[key] = sample
+                    end
+                    sample.at = now
+                    if category == 1 then
+                        for _, result in ipairs(target.actions) do
+                            if (result.message == 1 or result.message == 67) and result.param > 0 then
+                                sample.melee = true
+                                if result.add_message or result.spike_message then sample.other = true end
+                            end
+                        end
+                    else
+                        sample.other = true
+                    end
+                end
+            end
+        end
+    end
 end
 
 -- 0x028 (action): the parts about anybody's action run first, then the gate

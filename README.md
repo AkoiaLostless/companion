@@ -67,6 +67,8 @@ one HUD for every pet.
 - **Anomaly log.** A JSONL record of every maneuver and automaton weaponskill, with
   mismatches between prediction and reality flagged. Off by default; turn it on from
   the Settings tab.
+- **Idle automaton alert.** On the Status tab, the panel's header flashes red and black
+  while you are engaged and your automaton is not fighting anything.
 - **Pet window for other jobs.** See *Beastmaster, Summoner and Dragoon* below.
 - **Demo mode.** `/cmp demo` walks four made-up automatons, then the pet window with a
   Beastmaster jug pet, a charmed pet, a Summoner avatar and a Dragoon wyvern, so you can
@@ -79,7 +81,8 @@ When the pet out is not an automaton, Companion draws a smaller pet window where
 Puppetmaster panel goes:
 
 - **The pet's name**, how many yalms away it is, and what kind of pet it is: a light
-  green **Jug** bubble, a gold **Charmed** bubble, or plain **Avatar** or **Wyvern**.
+  green **Jug** bubble, a gold **Charmed** bubble, or a plain **Wyvern**. An avatar gets
+  its own layout: see *Summoner dashboard* below.
 - **A jug pet's time left**, counting down from its jug's duration (30, 60, 90, 120 or
   180 minutes), amber in the last 5 minutes and red in the last minute. It starts when
   you use Call Beast, and it survives zoning and an addon reload. A
@@ -93,7 +96,7 @@ Puppetmaster panel goes:
   still break sooner. Familiar resets it to about 30 minutes from its use (28 to 30 on
   Horizon). With **charm check** off on the Settings tab, and no /check of
   that mob, the timer counts up from the charm instead.
-- **HP and TP bars**, plus **MP** for avatars and for any pet that reports MP.
+- **HP and TP bars**, plus **MP** for any pet that reports MP.
 - **What is on the pet**: buffs on the left and debuffs on the right, the same strip the
   automaton gets.
 - **What the pet is fighting**, and that mob's HP.
@@ -118,7 +121,30 @@ Puppetmaster panel, on PUP main or /PUP.
 | **Avatar** — MP, and the Blood Pact recasts | **Wyvern** — the Jumps and Steady Wing |
 | ![An avatar](screenshots/pet_avatar.png) | ![A wyvern](screenshots/pet_wyvern.png) |
 
-These four, and the Status tab above, were taken in demo mode (`/cmp demo`).
+These four, and the Status tab above, were taken in demo mode (`/cmp demo`). The avatar
+shot shows the layout from before the Summoner dashboard.
+
+### Summoner dashboard
+
+With an avatar out, the pet window becomes a Summoner dashboard:
+
+- **The enemy's HP bar**, with 10% tick labels above it, and the avatar's **HP, MP and
+  TP bars** below. MP can be hidden.
+- **Names with status icons.** The enemy's name sits on the right with the statuses seen
+  landing on it; the avatar's sits on the left with its buffs and debuffs.
+- **Damage feedback.** A hit of 10% or more leaves a fading trail on the bar. After each
+  name, the HP lost to melee over the last 10 seconds (`[5%/10s]`), the last two big
+  hits, and for the avatar an optional estimate of the time to zero HP.
+- **Three dials** for Blood Pact: Rage (R), Blood Pact: Ward (W) and Astral Flow (2Hr).
+  Each fills clockwise as it recharges and gets a gold ring when it is ready, with the
+  time left under it.
+- **Ward timers.** Three bars, in the avatar's element color, for the last three
+  different Wards you used, counting down from the buff time the game gives you. A Ward
+  you use again keeps its bar; a new one replaces the oldest. The timers stay up after
+  a dispel or when the avatar is released.
+- **Settings** (the button at the top right): dashboard scale, bar width and height, the
+  MP bar, the time-to-zero estimate, and the size of each text, icon and dial. Three
+  profile buttons load a saved layout; **Save** then a number stores the current one.
 
 The pet window draws with the game's own status icons and Windows' Segoe UI, like the
 rest of Companion: it needs no extra fonts or images. **pet window** on the Settings tab
@@ -189,6 +215,7 @@ Companion writes these under your Ashita config directory:
   file can never resurrect a value that has since been corrected.
   Unknown keys and wrong types are ignored. The one thing saved here that is not a
   display key is `stat_<Element>` — your own stat for that maneuver, from `/cmp stat`.
+  `profile_<1-3>_smn_*` lines hold the Summoner dashboard's saved layouts.
 - `config/addons/companion/<Character>_YYYY.MM.DD.jsonl` — the log, one JSON object per
   line. Off by default: turn it on from the Settings tab.
 - `config/addons/companion/sets/<name>.txt` — saved attachment sets, one item name per
