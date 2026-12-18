@@ -53,7 +53,8 @@ one HUD for every pet.
   Turning **as a list** off goes back to Clockwork's icon cells and dials; the compact
   strip always uses those, since it has no room for names.
   **as a list** and **as dials** are saved for each main job: change them on PUP and
-  your BST, SMN and DRG windows keep their own. On a pet window, right-click it for the
+  your BST, SMN and DRG windows keep their own; a job you have not changed uses the
+  countdown list. On a pet window, right-click it for the
   same two switches (on Summoner they are in the dashboard's Settings).
 - **Stats from your maneuvers.** Directly under Cooldowns, a **Stats** line lists what
   your maneuvers are adding through your attachments right now (ATT +6%, STR +4 and so

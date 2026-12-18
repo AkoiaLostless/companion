@@ -28,6 +28,7 @@ require('cmp.state').hiddenEvery = 0
 -- Restore defaults (the api's and the Settings tab's button, both through
 -- tm) puts it back off as well.
 require('cmp.config').cd_list = false
+require('cmp.state').styleDefaults.cd_list = false
 do
     local tm, config = require('cmp.state'), require('cmp.config')
     local restore = tm.restoreDefaults

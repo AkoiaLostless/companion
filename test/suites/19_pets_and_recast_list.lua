@@ -38,6 +38,7 @@ do
 
     -- --------------------------------------------------- the window --
     config.cd_list = true
+    tm.styleDefaults.cd_list = true
     api.resetSwallowed()
     PETS.resetTimer()
     world.abilities = { [0x200 + 85] = true, [0x200 + 78] = true, [0x200 + 72] = true,
@@ -83,10 +84,13 @@ do
     check('style: remembered for BST', config.job_style[BST].cd_list, false)
     world.mainjob = DRG
     frame('style: DRG, never set')
-    check('style: a job never set keeps the current style', config.cd_list, false)
+    check('style: a job never set gets the countdown list', config.cd_list, true)
+    clicks['Cooldowns as a list'] = true
+    frame('style: list off for DRG')
+    check('style: remembered for DRG', config.job_style[DRG].cd_list, false)
     clicks['Cooldowns as a list'] = true
     frame('style: list on for DRG')
-    check('style: remembered for DRG', config.job_style[DRG].cd_list, true)
+    check('style: DRG back on the list', config.job_style[DRG].cd_list, true)
     world.mainjob = BST
     frame('style: back on BST')
     check('style: BST gets its own style back', config.cd_list, false)
@@ -437,6 +441,7 @@ do
 
     world.mainjob, world.subjob = BST, WHM
     world.abilities = { [0x200 + 85] = true }
+    frame('pets: back on BST')        -- the job change applies BST's style first
     config.cd_list = false
     frame('pets: cells instead')
     check('pets: with the list off, the cells say ready', saw('ready'), true)
@@ -457,6 +462,7 @@ do
     check('list: the Cooldowns label', saw('Cooldowns'), true)
     check('list: no dial wedges', saw('WEDGE'), false)
     config.cd_list = false
+    tm.styleDefaults.cd_list = false
     world.recast, world.abilities = {}, {}
     petIn()
 end

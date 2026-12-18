@@ -131,17 +131,20 @@ local function decode(spec, value)
 end
 
 -- The cooldowns' style follows your main job: the switches as you last set
--- them on that job come back when you change to it. A job never set keeps
--- whatever is on now.
+-- them on that job come back when you change to it. A job never set gets
+-- the defaults (the countdown list), not the last job's style.
 local STYLE_KEYS = { 'cd_list', 'cd_dials' }
+-- What a job never set gets. On tm so the test harness can keep its older
+-- suites on the icon cells.
+tm.styleDefaults = {}
+for _, k in ipairs(STYLE_KEYS) do tm.styleDefaults[k] = DEFAULTS[k] end
 local styleJob
 tm.jobStyle = function(main)
     if main == nil or main == 0 or main == styleJob then return end
     styleJob = main
-    local st = config.job_style[main]
-    if st == nil then return end
+    local st = config.job_style[main] or {}
     for _, k in ipairs(STYLE_KEYS) do
-        if st[k] ~= nil then config[k] = st[k] end
+        if st[k] ~= nil then config[k] = st[k] else config[k] = tm.styleDefaults[k] end
     end
 end
 -- After a style switch changes: remember it for the job you are on.
