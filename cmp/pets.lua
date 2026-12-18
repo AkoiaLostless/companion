@@ -323,7 +323,16 @@ tm.petRefresh = function()
     local listKind = kind or PET_MAIN[main]
     if listKind == nil then return false end
     if pet ~= nil then settleTimer(kind, pet.name) end
-    local rows = safe(function() return tm.jaBuild(LISTS[listKind] or {}, always) end, {})
+    local isAvatar = listKind == 'avatar'
+    -- Blood Pacts are pet commands. For main-job SMN the two recast slots
+    -- still describe their cooldowns when the avatar commands are absent,
+    -- so they are listed even before the client reports them as learned.
+    local function pactRecast(ja)
+        return isAvatar and main == JOB_SMN and (ja.key == 'bp_rage' or ja.key == 'bp_ward')
+    end
+    local rows = safe(function()
+        return tm.jaBuild(LISTS[listKind] or {}, always, isAvatar and config.smn_dials, pactRecast)
+    end, {})
     for _, r in ipairs(rows) do sicRow(r, listKind) end
     tm.petView = {
         kind  = kind,

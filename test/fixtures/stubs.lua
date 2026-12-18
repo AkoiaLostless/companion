@@ -172,7 +172,13 @@ local drawList = {
         drawn[#drawn + 1] = tostring(text)
     end,
     AddRectFilled           = function() drawn[#drawn + 1] = 'RECT' end,
-    AddRectFilledMultiColor = function() drawn[#drawn + 1] = 'RECT' end,
+    AddRectFilledMultiColor = function(_, first, last)
+        drawn[#drawn + 1] = 'RECT'
+        if world.captureGradients then
+            local rects = world.captureGradients
+            rects[#rects + 1] = { width = last[1] - first[1], height = last[2] - first[2] }
+        end
+    end,
     AddRect                 = function() drawn[#drawn + 1] = 'RECT' end,
     AddCircleFilled         = function() drawn[#drawn + 1] = 'CIRC' end,
     AddCircle               = function() drawn[#drawn + 1] = 'RING' end,
@@ -202,7 +208,7 @@ local RETURNS = {
     -- multiplies onto every size the addon pushes. world.fontScaleMain lets a
     -- test raise the player's global scale, which the layout has to follow.
     GetStyle              = function()
-        return { ItemSpacing = { x = 8, y = 3 }, FontSizeBase = 14,
+        return { ItemSpacing = { x = 8, y = 3 }, FramePadding = { x = 4, y = 3 }, FontSizeBase = 14,
                  FontScaleMain = world.fontScaleMain or 1,
                  FontScaleDpi  = world.fontScaleDpi or 1 }
     end,
@@ -229,9 +235,12 @@ local RETURNS = {
     end,
     -- the main window's position, which the sidebar's first-use placement reads
     GetWindowPos          = function() return 100, 200 end,
+    GetWindowSize         = function() return 420, 300 end,
     GetItemRectMin        = function() return 0, 0 end,
     GetItemRectMax        = function() return 100, 14 end,
     GetWindowDrawList     = function() return drawList end,
+    GetCursorPosX         = function() return 10 end,
+    GetCursorPosY         = function() return 10 end,
     GetCursorScreenPos    = function() return 10, 10 end,
     GetColorU32           = function() return 0xFFFFFFFF end,
     Image                 = function(tex) drawn[#drawn + 1] = 'IMG:' .. tostring(tex) end,
@@ -263,6 +272,9 @@ package.preload['imgui'] = function()
     rawset(_G, 'ImGuiStyleVar_FrameRounding',        12)
     rawset(_G, 'ImGuiCol_WindowBg',                  2)
     rawset(_G, 'ImGuiCol_Text',                      0)
+    rawset(_G, 'ImGuiCol_Button',                   21)
+    rawset(_G, 'ImGuiCol_ButtonHovered',            22)
+    rawset(_G, 'ImGuiCol_ButtonActive',             23)
     rawset(_G, 'ImGuiCol_FrameBg',                   7)
     rawset(_G, 'ImGuiCol_Border',                    5)
     -- STRICT. A permissive __index made a misspelled ImGui call a silent no-op
@@ -284,7 +296,7 @@ package.preload['imgui'] = function()
         'SetCursorPosY','SetCursorPos','GetCursorPosX','GetCursorPosY','OpenPopup','CloseCurrentPopup',
         'IsItemClicked','IsItemActive','IsMouseDoubleClicked','ProgressBar','Image','ImageButton',
         'PlotLines','PlotHistogram','CalcTextSize','GetStyle','GetContentRegionAvail',
-        'GetWindowPos','GetWindowSize','GetItemRectMin','GetItemRectMax','IsItemHovered',
+        'GetWindowPos','GetWindowSize','IsWindowHovered','IsMouseClicked','GetItemRectMin','GetItemRectMax','IsItemHovered',
         'GetWindowDrawList','GetFontSize','SetWindowFontScale','PushFont','PopFont','PushID','PopID',
         'AlignTextToFramePadding','BulletText','Bullet','LabelText','RadioButton','ColorEdit3',
         'ColorEdit4','InputFloat','DragInt','DragFloat','Columns','NextColumn','SetColumnWidth',
@@ -564,7 +576,7 @@ function GetPlayerEntity()
     -- settable so a character switch inside one session can be played: the
     -- log's filename carries the name and its rotation check carries the id
     return { ServerId = world.selfId or 0x01000001, Name = world.charName or 'Harness',
-             PetTargetIndex = world.petIndex }
+             PetTargetIndex = world.petIndex, Status = world.playerStatus or 0 }
 end
 function GetEntity(i)
     if i ~= 0 and i == world.petIndex then return { ServerId = world.petId, Name = 'Bobeche' } end

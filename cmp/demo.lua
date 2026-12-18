@@ -146,7 +146,8 @@ local PET_SCENARIOS = {
         pet  = { name = 'Garuda', hpp = 93, mpp = 68, tp = 0, dist = 5.0 },
         mob  = { name = 'Greater Colibri', hpp = 82, slot = 41 },
         rows = {
-            { 'BP: Rage', 34, 60 }, { 'BP: Ward', 0, 60 }, { 'Astral Flow', 0, 7200 },
+            { 'BP: Rage', 34, 60, key = 'bp_rage' }, { 'BP: Ward', 0, 60, key = 'bp_ward' },
+            { 'Astral Flow', 0, 7200, key = 'astral_flow' },
         },
     },
     {
@@ -277,7 +278,7 @@ end
 local function enablePet(i, sc)
     local rows = {}
     for j, r in ipairs(sc.rows) do
-        rows[j] = { key = r[1], label = r[1], short = r[1], name = r[1], total = r[3],
+        rows[j] = { key = r.key or r[1], label = r[1], short = r[1], name = r[1], total = r[3],
                     charges = r.charges, maxCharges = r.charges and 3 or nil }
     end
     local d = {

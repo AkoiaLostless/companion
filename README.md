@@ -52,11 +52,15 @@ one HUD for every pet.
   off), and **hide when ready** leaves a ready one out (Settings tab, **display**).
   Turning **as a list** off goes back to Clockwork's icon cells and dials; the compact
   strip always uses those, since it has no room for names.
+  **as a list** and **as dials** are saved for each main job: change them on PUP and
+  your BST, SMN and DRG windows keep their own; a job you have not changed uses the
+  countdown list. On a pet window, right-click it for the
+  same two switches (on Summoner they are in the dashboard's Settings).
 - **Stats from your maneuvers.** Directly under Cooldowns, a **Stats** line lists what
   your maneuvers are adding through your attachments right now (ATT +6%, STR +4 and so
   on), so it is always in the same place. It only appears while a maneuver is adding
   something. An attachment note, like Flame Holder's warning that the weaponskill will
-  use up your Fire maneuvers, sits between Cooldowns and Stats. **what maneuvers give**
+  use up your Fire maneuvers, sits between Cooldowns and Stats. **stat display**
   on the Settings tab turns the Stats line off.
 - **Loadout tab.** Head, frame and every attachment with its live modifier values, plus
   capacity per element. Saved attachment sets with a preview and a confirmed apply,
@@ -67,6 +71,8 @@ one HUD for every pet.
 - **Anomaly log.** A JSONL record of every maneuver and automaton weaponskill, with
   mismatches between prediction and reality flagged. Off by default; turn it on from
   the Settings tab.
+- **Idle automaton alert.** On the Status tab, the panel's header flashes red and black
+  while you are engaged and your automaton is not fighting anything.
 - **Pet window for other jobs.** See *Beastmaster, Summoner and Dragoon* below.
 - **Demo mode.** `/cmp demo` walks four made-up automatons, then the pet window with a
   Beastmaster jug pet, a charmed pet, a Summoner avatar and a Dragoon wyvern, so you can
@@ -79,7 +85,8 @@ When the pet out is not an automaton, Companion draws a smaller pet window where
 Puppetmaster panel goes:
 
 - **The pet's name**, how many yalms away it is, and what kind of pet it is: a light
-  green **Jug** bubble, a gold **Charmed** bubble, or plain **Avatar** or **Wyvern**.
+  green **Jug** bubble, a gold **Charmed** bubble, or a plain **Wyvern**. An avatar gets
+  its own layout: see *Summoner dashboard* below.
 - **A jug pet's time left**, counting down from its jug's duration (30, 60, 90, 120 or
   180 minutes), amber in the last 5 minutes and red in the last minute. It starts when
   you use Call Beast, and it survives zoning and an addon reload. A
@@ -93,10 +100,13 @@ Puppetmaster panel goes:
   still break sooner. Familiar resets it to about 30 minutes from its use (28 to 30 on
   Horizon). With **charm check** off on the Settings tab, and no /check of
   that mob, the timer counts up from the charm instead.
-- **HP and TP bars**, plus **MP** for avatars and for any pet that reports MP.
+- **HP and TP bars**, plus **MP** for any pet that reports MP.
 - **What is on the pet**: buffs on the left and debuffs on the right, the same strip the
   automaton gets.
 - **What the pet is fighting**, and that mob's HP.
+- **Idle pet alert.** While you are engaged and your jug or charmed pet is out but not
+  fighting anything, the row with its name flashes red and black, as the Puppetmaster
+  panel's header does for an idle automaton.
 - **Your recasts for that job**, in the same grid of boxes as above. Beastmaster: Call
   Beast, Charm, Gauge, Tame, Reward, Sic (or Ready), Feral Howl, Killer Instinct,
   Familiar. Summoner: Blood Pact: Rage and Ward, Astral Flow. Dragoon: Call Wyvern,
@@ -118,7 +128,33 @@ Puppetmaster panel, on PUP main or /PUP.
 | **Avatar** — MP, and the Blood Pact recasts | **Wyvern** — the Jumps and Steady Wing |
 | ![An avatar](screenshots/pet_avatar.png) | ![A wyvern](screenshots/pet_wyvern.png) |
 
-These four, and the Status tab above, were taken in demo mode (`/cmp demo`).
+These four, and the Status tab above, were taken in demo mode (`/cmp demo`). The avatar
+shot shows the layout from before the Summoner dashboard.
+
+### Summoner dashboard
+
+With an avatar out, the pet window becomes a Summoner dashboard:
+
+- **The enemy's HP bar**, with 10% tick labels above it, and the avatar's **HP, MP and
+  TP bars** below. MP can be hidden.
+- **Names with status icons.** The enemy's name sits on the right with the statuses seen
+  landing on it; the avatar's sits on the left with its buffs and debuffs.
+- **Damage feedback.** A hit of 10% or more leaves a fading trail on the bar. After each
+  name, the HP lost to melee over the last 10 seconds (`[5%/10s]`), the last two big
+  hits, and for the avatar an optional estimate of the time to zero HP.
+- **Blood Pact: Rage, Blood Pact: Ward and Astral Flow** in the same Cooldowns grid of
+  boxes as the other pet windows, under the Ward timers. On Summoner main they are
+  listed even when the game has not sent the avatar's command list yet.
+  **Clock dials for recasts** in the dashboard's Settings shows them as three round dials
+  instead (R, W, 2Hr), filling clockwise as they recharge with a gold ring when ready,
+  beside the Ward timers.
+- **Ward timers.** Three bars, in the avatar's element color, for the last three
+  different Wards you used, counting down from the buff time the game gives you. A Ward
+  you use again keeps its bar; a new one replaces the oldest. The timers stay up after
+  a dispel or when the avatar is released.
+- **Settings** (the button at the top right): dashboard scale, bar width and height, the
+  MP bar, the time-to-zero estimate, clock dials, and the size of each text, icon and dial. Three
+  profile buttons load a saved layout; **Save** then a number stores the current one.
 
 The pet window draws with the game's own status icons and Windows' Segoe UI, like the
 rest of Companion: it needs no extra fonts or images. **pet window** on the Settings tab
@@ -189,6 +225,8 @@ Companion writes these under your Ashita config directory:
   file can never resurrect a value that has since been corrected.
   Unknown keys and wrong types are ignored. The one thing saved here that is not a
   display key is `stat_<Element>` — your own stat for that maneuver, from `/cmp stat`.
+  `profile_<1-3>_smn_*` lines hold the Summoner dashboard's saved layouts.
+  `cd_list_job<N>` and `cd_dials_job<N>` hold the cooldowns' style for each main job.
 - `config/addons/companion/<Character>_YYYY.MM.DD.jsonl` — the log, one JSON object per
   line. Off by default: turn it on from the Settings tab.
 - `config/addons/companion/sets/<name>.txt` — saved attachment sets, one item name per
@@ -289,6 +327,8 @@ Companion stands on other people's work:
   — the Puppetmaster HUD Companion is built from. Everything on the Puppetmaster side but
   the gear-aware stat read, the lighter frame, the cooldown grid and the Stats line is
   theirs.
+- **Zlaid** — the Summoner dashboard (bars with damage feedback, Ward timers, clock
+  dials and its settings) and the idle automaton alert.
 - **PetsReborn** (Zaldas) — the idea of one pet window for every pet job, and of listing
   recasts by name with green for ready. Companion borrows those ideas only. None of PetsReborn's code, data, fonts or images is in Companion, which is why
   Companion can stay under the MIT License while PetsReborn is GPL-3.0.

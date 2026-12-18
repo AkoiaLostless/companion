@@ -683,7 +683,8 @@ end
 
 tm.refreshStatChecks = refreshStatChecks
 
-return { computeCost = computeCost, myStat = myStat,
+return { serverOffset = serverOffset, timerToSeconds = timerToSeconds,
+         computeCost = computeCost, myStat = myStat,
          applyStatCheck = applyStatCheck, refreshStatChecks = refreshStatChecks, predict = predict,
          overloadDuration = overloadDuration,
          meanAbsError = meanAbsError, reconcile = reconcile,

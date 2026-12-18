@@ -394,6 +394,18 @@ tm.mobPrune = function(now)
     end
 end
 
+-- Display only effects whose application was observed. A refused cast can
+-- also mean immunity, so it is not evidence for a status icon.
+tm.targetEffects = function(now)
+    local ids = {}
+    local mob = tm.mobs[tm.petTarget]
+    for id, effect in pairs(mob and mob.fx or {}) do
+        if effect.src ~= 'refused' and live(effect, now) then ids[#ids + 1] = id end
+    end
+    table.sort(ids)
+    return ids
+end
+
 -- Render thread: does the automaton's target carry this effect now?
 local function targetHas(effect)
     local mob = tm.mobs[tm.petTarget]

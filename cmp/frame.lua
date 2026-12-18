@@ -291,8 +291,12 @@ function model()
         snap.is_pup, snap.other, tm.view = false, false, 'pet'
         return true
     end
+    if tm.demo == nil then
+        tm.jobStyle(safe(function() return U.player():GetMainJob() end, 0))
+    end
     if tm.demo == nil and tm.petRefresh() then
         snap.is_pup, snap.other, tm.view = false, true, 'pet'
+        snap.summoner = tm.petView.listKind == 'avatar'
         return true
     end
     snap.other, tm.view = false, 'pup'

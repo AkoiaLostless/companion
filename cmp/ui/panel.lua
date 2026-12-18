@@ -516,7 +516,7 @@ local function displayView()
            'Show the target\'s name and HP under the vitals while it fights.')
     toggle('weaponskill prediction', 'show_ws',
            'The WS line on the Status tab, and the weaponskill on the compact\nstrip. Off hides it only: it is still predicted and logged.')
-    toggle('what maneuvers give', 'show_gives',
+    toggle('stat display', 'show_gives',
            'The Stats line on the Status tab: what your maneuvers are adding\nright now.')
     toggle('oil counts', 'show_oils',
            'The oils line on the Status tab, and its warning when you have none.')
@@ -545,9 +545,11 @@ local function displayView()
            'List an ability only while it is on recast. Off lists every one\nswitched on below, ready or not.')
     imgui.SameLine(hudPad() + tm.s(180), 0)
     toggle('as dials', 'cd_dials',
-           'Each ability as a dial alone: the time on it while it counts, a\nshort name under it. Off: a dial, the full name and the time. The\ncompact strip, and the Status tab when the list is off.')
+           'Each ability as a dial alone: the time on it while it counts, a\nshort name under it. Off: a dial, the full name and the time. The\ncompact strip, and the Status tab when the list is off. Saved for\neach main job.',
+           tm.saveJobStyle)
     toggle('as a list', 'cd_list',
-           'Recasts as a list, the way PetsReborn lays them out: the time,\nthen the name. Green Ready, amber when nearly ready. The automaton\'s\nand yours in the Status tab, and the pet window for other jobs.')
+           'Recasts as a list, the way PetsReborn lays them out: the time,\nthen the name. Green Ready, amber when nearly ready. The automaton\'s\nand yours in the Status tab, and the pet window for other jobs.\nSaved for each main job.',
+           tm.saveJobStyle)
     imgui.SameLine(hudPad() + tm.s(180), 0)
     toggle('pet window', 'pet_window',
            'A window for BST, SMN and DRG pets: HP, MP, TP, its target, its\nstatus and your pet abilities\' recasts. Off for when another addon\ndraws those pets.')
@@ -1060,7 +1062,6 @@ local function drawHeader(pet, overload)
         tm.text('text', COL_DIM, 'no automaton out')
         tm.tabButtons()
     end
-    imgui.Separator()
 end
 
 -- The bodies the selected tab asks for, in tab order; 'all' draws every one.
@@ -1091,7 +1092,21 @@ end
 
 -- The full panel in its own window. Answers false when Begin does - draw()
 -- then stops, what-if window included - else true and the window's position.
+local idlePetAlertAt
+local idlePetRed = { 0.65, 0, 0, 1 }
+local idlePetBlack = { 0, 0, 0, 1 }
+local headerHeight = {}
+
 local function drawFull()
+    local background
+    local player = tm.tab == 'status' and GetPlayerEntity()
+    if player and player.Status == 1 and tm.petTarget == 0 and tm.deployTo == nil then
+        local now = os.clock()
+        idlePetAlertAt = idlePetAlertAt or now
+        background = math.floor(now - idlePetAlertAt) % 2 == 0 and idlePetRed or idlePetBlack
+    else
+        idlePetAlertAt = nil
+    end
     -- The panel: XIUI's rounding and padding, a flat translucent background so
     -- the text reads over a busy zone. Six vars and two colours, popped after End.
     tm.panelPush()
@@ -1104,9 +1119,20 @@ local function drawFull()
 
     local maneuvers, overload = activeManeuvers()
     local pet = petInfo()
-    drawHeader(pet, overload)
-    drawTabs(pet, maneuvers, overload)
     local x, y = imgui.GetWindowPos()
+    local hasPet = pet ~= nil
+    -- Use the previous layout so the fill is drawn behind the header widgets.
+    if background and headerHeight[hasPet] then
+        local width = imgui.GetWindowSize()
+        imgui.GetWindowDrawList():AddRectFilled(
+            { x, y }, { x + width, y + headerHeight[hasPet] },
+            tm.u32(background), tm.s(6), (rawget(_G, 'ImDrawFlags_RoundCornersTop') or 0))
+    end
+    drawHeader(pet, overload)
+    local _, headerEnd = imgui.GetCursorScreenPos()
+    headerHeight[hasPet] = headerEnd - y - imgui.GetStyle().ItemSpacing.y
+    imgui.Separator()
+    drawTabs(pet, maneuvers, overload)
     imgui.End()
     tm.panelPop()
     return true, x, y
@@ -1141,6 +1167,7 @@ local function draw()
     tm.rescaleSide()
     local mainX, mainY = nil, nil
     if config.compact then
+        idlePetAlertAt = nil
         mainX, mainY = tm.drawCompact()
     else
         local open

@@ -261,7 +261,7 @@ do
 
     -- the line switches are pills on the tab, each flipping its own key
     for _, p in ipairs({ { 'weaponskill prediction', 'show_ws' },
-                         { 'what maneuvers give', 'show_gives' },
+                         { 'stat display', 'show_gives' },
                          { 'oil counts', 'show_oils' },
                          { 'overload duration', 'show_ol_secs' } }) do
         clicks[p[1] .. '##cw_set_' .. p[2]] = true

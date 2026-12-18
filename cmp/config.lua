@@ -69,6 +69,10 @@ local config =
     -- Set it in game with `/cmp stat <element> <number|now|off>`, which
     -- remembers it in settings.txt; editing it here is the same thing without
     -- the file. Dark is ignored - it compares MP, which is read live.
+    -- The cooldowns' style (as a list, as dials) per main job, by job id:
+    -- { [18] = { cd_list = true, cd_dials = false } }. Saved as
+    -- cd_list_job18 / cd_dials_job18; see tm.jobStyle (cmp/settings.lua).
+    job_style = {},
     stat_check =
     {
         Fire = nil,      -- STR
@@ -166,6 +170,18 @@ local config =
     -- charmed pet, a SMN avatar, a DRG wyvern (cmp/pets.lua). Off leaves those
     -- jobs without a window, for when another addon draws their pets.
     pet_window       = true,
+    smn_scale        = 100,
+    smn_bar_width    = 360,  -- pixels at 100% HUD scale
+    smn_bar_height   = 14,
+    smn_show_mp      = true,
+    smn_show_eta     = true,
+    smn_ward_text_pct = 100,
+    smn_effect_pct = 100, -- status icon size as a percentage of bar height
+    smn_target_tick_pct = 75, -- enemy HP tick font size as a percentage of bar height
+    smn_feedback_pct = 100,  -- feedback font size as a percentage of bar height
+    smn_dials        = false, -- clock dials for Rage, Ward and Astral Flow instead of the Cooldowns grid
+    smn_recast_pct   = 100,  -- dial recast font size as a percentage of bar height
+    smn_radius_pct   = 100,  -- dial radius as a percentage of bar height
     -- When you Charm, a /check of the mob goes out on its own, so the charmed
     -- pet's window can count its charm DOWN (an estimate from the server's
     -- formula) instead of up. Off: only a /check you make yourself is used.
