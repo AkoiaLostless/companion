@@ -174,9 +174,7 @@ local config =
     smn_ward_text_pct = 100,
     smn_effect_pct = 100, -- status icon size as a percentage of bar height
     smn_target_tick_pct = 75, -- enemy HP tick font size as a percentage of bar height
-    smn_recast_pct   = 100,  -- recast font size as a percentage of bar height
     smn_feedback_pct = 100,  -- feedback font size as a percentage of bar height
-    smn_radius_pct   = 100,  -- radius as a percentage of bar height
     -- When you Charm, a /check of the mob goes out on its own, so the charmed
     -- pet's window can count its charm DOWN (an estimate from the server's
     -- formula) instead of up. Off: only a /check you make yourself is used.

@@ -135,15 +135,15 @@ With an avatar out, the pet window becomes a Summoner dashboard:
 - **Damage feedback.** A hit of 10% or more leaves a fading trail on the bar. After each
   name, the HP lost to melee over the last 10 seconds (`[5%/10s]`), the last two big
   hits, and for the avatar an optional estimate of the time to zero HP.
-- **Three dials** for Blood Pact: Rage (R), Blood Pact: Ward (W) and Astral Flow (2Hr).
-  Each fills clockwise as it recharges and gets a gold ring when it is ready, with the
-  time left under it.
+- **Blood Pact: Rage, Blood Pact: Ward and Astral Flow** in the same Cooldowns grid of
+  boxes as the other pet windows, under the Ward timers. On Summoner main they are
+  listed even when the game has not sent the avatar's command list yet.
 - **Ward timers.** Three bars, in the avatar's element color, for the last three
   different Wards you used, counting down from the buff time the game gives you. A Ward
   you use again keeps its bar; a new one replaces the oldest. The timers stay up after
   a dispel or when the avatar is released.
 - **Settings** (the button at the top right): dashboard scale, bar width and height, the
-  MP bar, the time-to-zero estimate, and the size of each text, icon and dial. Three
+  MP bar, the time-to-zero estimate, and the size of each text and icon. Three
   profile buttons load a saved layout; **Save** then a number stores the current one.
 
 The pet window draws with the game's own status icons and Windows' Segoe UI, like the

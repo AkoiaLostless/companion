@@ -123,7 +123,7 @@ do
     check('pets: active-avatar header', sawExact('Summoner'), true)
     check('pets: avatar name on the separator', sawExact('Garuda'), true)
     check('pets: avatar MP shown', sawExact('56%'), true)
-    check('pets: BP Rage dial shown', sawExact('R'), true)
+    check('pets: BP Rage in the Cooldowns grid', saw('BP: Rage'), true)
     check('pets: no jug clock', saw('30:00'), false)
 
     tm.petTarget = world.mobId
@@ -267,11 +267,10 @@ do
     check('pets: previous no-avatar text is gone', sawExact('No Avatar Out'), false)
     check('pets: global dashboard scale is available', sawExact('SLIDER:Dashboard scale'), true)
     check('pets: feedback size is adjustable without an avatar', sawExact('SLIDER:Feedback text / bar height'), true)
-    check('pets: separate recast size slider is available', sawExact('SLIDER:Recast text / bar height'), true)
-    check('pets: all three dials remain visible', sawExact('R') and sawExact('W') and sawExact('2Hr'), true)
+    check('pets: counting recasts stay in the grid', saw('BP: Rage') and saw('Astral Flow'), true)
     check('pets: Rage cooldown survives dismissal', sawExact('13s'), true)
-    check('pets: ready Ward survives the hide-ready setting', sawExact('0s'), true)
-    check('pets: Astral Flow still counts down', sawExact('25m'), true)
+    check('pets: a ready Ward follows the hide-ready setting', saw('BP: Ward'), false)
+    check('pets: Astral Flow still counts down', saw('25:'), true)
     config.cd_hide_ready = hideReady
 
     check('pets: Settings is available without an avatar', sawExact('BTN:Settings##smn'), true)

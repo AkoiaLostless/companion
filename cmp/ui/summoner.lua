@@ -11,13 +11,7 @@ local MUTED_WHITE = { 0.73, 0.73, 0.73, 1 }
 local BUTTON_GRAY = { 0.62, 0.62, 0.62, 0.30 }
 local TICK = { 0.02, 0.02, 0.02, 0.50 }
 local SEPARATOR = { 0.55, 0.55, 0.55, 0.50 }
-local GOLD = { 1, 0.80, 0.25, 1 }
 local BLACK = { 0.08, 0.08, 0.08, 1 }
-local DIALS = {
-    { key = 'bp_rage', label = 'R', fill = { 0.72, 0.14, 0.16, 1 }, name = 'Blood Pact: Rage' },
-    { key = 'bp_ward', label = 'W', fill = WHITE, name = 'Blood Pact: Ward' },
-    { key = 'astral_flow', label = '2Hr', fill = { 0.10, 0.22, 0.48, 1 }, name = 'Astral Flow' },
-}
 
 -- Draw text around a vertical center rather than around the font baseline.
 local function textAt(dl, text, x, cy, size, color, align, bold, width)
@@ -115,8 +109,6 @@ local function settings(width)
     changed = setting('smn_feedback_pct', 'Feedback text / bar height', 50, 200, '%d%%') or changed
     changed = setting('smn_effect_pct', 'Effect icons / bar height', 20, 200, '%d%%') or changed
     changed = setting('smn_target_tick_pct', 'Enemy tick text / bar height', 50, 200, '%d%%') or changed
-    changed = setting('smn_recast_pct', 'Recast text / bar height', 50, 200, '%d%%') or changed
-    changed = setting('smn_radius_pct', 'Circle radius / bar height', 75, 150, '%d%%') or changed
     imgui.EndPopup()
     if changed then tm.saveSettings() end
 end
@@ -322,28 +314,6 @@ local function names(width, barHeight, target, avatar, showEnemyEffects, now)
     imgui.Dummy({ width, targetHeight + avatarHeight + tm.s(4) })
 end
 
-local function fillDial(dl, center, radius, frac, color)
-    if frac >= 1 then
-        dl:AddCircleFilled(center, radius, color, 48)
-    elseif frac > 0 then
-        -- ImGui fills convex paths. Split a sweep larger than half a circle.
-        local top = -math.pi / 2
-        local finish = top + 2 * math.pi * frac
-        local function wedge(first, last)
-            dl:PathClear()
-            dl:PathLineTo(center)
-            dl:PathArcTo(center, radius, first, last,
-                         math.max(3, math.ceil((last - first) * 24 / math.pi)))
-            dl:PathFillConvex(color)
-        end
-        if dl.PathClear then
-            local half = top + math.pi
-            wedge(top, math.min(half, finish))
-            if finish > half then wedge(half, finish) end
-        end
-    end
-end
-
 local function countdown(seconds)
     if seconds >= 180 then return ('%dm'):format(math.floor(seconds / 60)) end
     local whole = math.ceil(seconds)
@@ -390,47 +360,16 @@ local function wardBars(dl, x, y, width, height, slots, now)
     return 2 * padding + 3 * rowHeight + 2 * gap
 end
 
+-- The Ward timers across the full width, then the same Cooldowns grid of
+-- boxes every other pet window uses.
 local function cooldowns(rows, fullWidth, height, slots, now)
-    local border = tm.s(2)
-    local maxRadius = (fullWidth - tm.s(72)) / 8 - border / 2
-    local radius = math.min(height * config.smn_radius_pct / 100, maxRadius)
-    local outer = radius + border / 2
-    local offsets = { outer, 5 * outer, fullWidth - outer }
-    local timerHeight = height * config.smn_recast_pct / 100
-    local timerFont = timerHeight * tm.own / tm.draw
     local x, y = imgui.GetCursorScreenPos()
-    local dl = imgui.GetWindowDrawList()
-    local dialHeight = 2 * (radius + border) + timerHeight
-    local wardStart = offsets[2] + outer
-    local wardWidth = fullWidth - 2 * outer - wardStart
-    local wardHeight = wardBars(dl, x + wardStart, y, wardWidth, dialHeight, slots, now)
-    local rowHeight = math.max(dialHeight, wardHeight)
-    local byKey = {}
-    for _, row in ipairs(rows) do byKey[row.key] = row end
-    for i, dial in ipairs(DIALS) do
-        local cx = x + offsets[i]
-        local center = { cx, y + radius + border }
-        local row = byKey[dial.key]
-        local ready = row and row.state == 'ready'
-        local left = row and row.remaining
-        local elapsed = ready and 1 or 0
-        if left and row.total and row.total > 0 then
-            elapsed = math.max(0, math.min(1, 1 - left / row.total))
-        end
-        dl:AddCircleFilled(center, radius, tm.u32(tm.col.track), 48)
-        if i == 2 then
-            -- A light track keeps the black W legible through the white sweep.
-            dl:AddCircleFilled(center, radius, tm.u32(GRAY), 48)
-        end
-        fillDial(dl, center, radius, elapsed, tm.u32(dial.fill))
-        dl:AddCircle(center, radius, tm.u32(ready and GOLD or tm.col.edge), 48, ready and border or tm.s(1))
-        textAt(dl, dial.label, cx, center[2], math.min(height, radius * 1.05) * tm.own / tm.draw, i == 2 and BLACK or WHITE, 0.5, true)
-        local timerColor = ready and SF.COL_GOOD or (left and left < 15 and SF.COL_WARN or GRAY)
-        local timer = ready and countdown(0) or (left and countdown(left) or '-')
-        textAt(dl, timer, cx, center[2] + radius + border + timerHeight / 2, timerFont, timerColor, 0.5)
-        if i > 1 then imgui.SameLine(offsets[i] - outer + SF.hudPad(), 0) end
-        imgui.Dummy({ outer * 2, rowHeight })
-        SF.tip(dial.name)
+    local wardHeight = wardBars(imgui.GetWindowDrawList(), x, y, fullWidth,
+                                3 * height + tm.s(8), slots, now)
+    imgui.Dummy({ fullWidth, wardHeight })
+    if #rows > 0 then
+        imgui.Separator()
+        tm.jaGrid(nil, fullWidth, nil, rows)
     end
 end
 
