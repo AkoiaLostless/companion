@@ -141,12 +141,15 @@ With an avatar out, the pet window becomes a Summoner dashboard:
 - **Blood Pact: Rage, Blood Pact: Ward and Astral Flow** in the same Cooldowns grid of
   boxes as the other pet windows, under the Ward timers. On Summoner main they are
   listed even when the game has not sent the avatar's command list yet.
+  **Clock dials for recasts** in the dashboard's Settings shows them as three round dials
+  instead (R, W, 2Hr), filling clockwise as they recharge with a gold ring when ready,
+  beside the Ward timers.
 - **Ward timers.** Three bars, in the avatar's element color, for the last three
   different Wards you used, counting down from the buff time the game gives you. A Ward
   you use again keeps its bar; a new one replaces the oldest. The timers stay up after
   a dispel or when the avatar is released.
 - **Settings** (the button at the top right): dashboard scale, bar width and height, the
-  MP bar, the time-to-zero estimate, and the size of each text and icon. Three
+  MP bar, the time-to-zero estimate, clock dials, and the size of each text, icon and dial. Three
   profile buttons load a saved layout; **Save** then a number stores the current one.
 
 The pet window draws with the game's own status icons and Windows' Segoe UI, like the

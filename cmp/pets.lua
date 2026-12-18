@@ -331,7 +331,7 @@ tm.petRefresh = function()
         return isAvatar and main == JOB_SMN and (ja.key == 'bp_rage' or ja.key == 'bp_ward')
     end
     local rows = safe(function()
-        return tm.jaBuild(LISTS[listKind] or {}, always, nil, pactRecast)
+        return tm.jaBuild(LISTS[listKind] or {}, always, isAvatar and config.smn_dials, pactRecast)
     end, {})
     for _, r in ipairs(rows) do sicRow(r, listKind) end
     tm.petView = {

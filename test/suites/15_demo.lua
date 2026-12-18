@@ -211,6 +211,15 @@ do
     check('demo avatar: Blood Pact recasts', saw('BP: Rage') and saw('BP: Ward'), true)
     check('demo avatar: Astral Flow recast', saw('Astral Flow'), true)
     check('demo avatar: no dials', sawExact('WEDGE'), false)
+    local config = require('cmp.config')
+    config.smn_dials = true
+    frame('demo 7, clock dials')
+    check('demo avatar dials: Blood Pact Rage dial', sawExact('R'), true)
+    check('demo avatar dials: Blood Pact Ward dial', sawExact('W'), true)
+    check('demo avatar dials: Astral Flow dial', sawExact('2Hr'), true)
+    check('demo avatar dials: clockwise fill for a partial recast', sawExact('WEDGE'), true)
+    check('demo avatar dials: no grid names', saw('BP: Rage'), false)
+    config.smn_dials = false
     handlers['command']({ command = '/cmp demo' })
     check('the eighth is a wyvern', api.demoName(), 'Dragoon, wyvern')
     frame('demo 8')

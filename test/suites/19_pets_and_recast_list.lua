@@ -289,6 +289,14 @@ do
     check('pets: Rage cooldown survives dismissal', sawExact('13s'), true)
     check('pets: a ready Ward follows the hide-ready setting', saw('BP: Ward'), false)
     check('pets: Astral Flow still counts down', saw('25:'), true)
+    check('pets: dial-only sliders hidden with the grid', sawExact('SLIDER:Circle radius / bar height'), false)
+    config.smn_dials = true
+    frame('pets: SMN without an avatar, clock dials')
+    check('pets: all three dials remain visible', sawExact('R') and sawExact('W') and sawExact('2Hr'), true)
+    check('pets: a ready Ward dial survives the hide-ready setting', sawExact('0s'), true)
+    check('pets: Astral Flow dial counts down', sawExact('25m'), true)
+    check('pets: dial-only sliders shown with the dials', sawExact('SLIDER:Circle radius / bar height'), true)
+    config.smn_dials = false
     config.cd_hide_ready = hideReady
 
     check('pets: Settings is available without an avatar', sawExact('BTN:Settings##smn'), true)
