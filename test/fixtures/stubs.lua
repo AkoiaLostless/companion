@@ -235,6 +235,7 @@ local RETURNS = {
     end,
     -- the main window's position, which the sidebar's first-use placement reads
     GetWindowPos          = function() return 100, 200 end,
+    GetWindowSize         = function() return 420, 300 end,
     GetItemRectMin        = function() return 0, 0 end,
     GetItemRectMax        = function() return 100, 14 end,
     GetWindowDrawList     = function() return drawList end,
@@ -575,7 +576,7 @@ function GetPlayerEntity()
     -- settable so a character switch inside one session can be played: the
     -- log's filename carries the name and its rotation check carries the id
     return { ServerId = world.selfId or 0x01000001, Name = world.charName or 'Harness',
-             PetTargetIndex = world.petIndex }
+             PetTargetIndex = world.petIndex, Status = world.playerStatus or 0 }
 end
 function GetEntity(i)
     if i ~= 0 and i == world.petIndex then return { ServerId = world.petId, Name = 'Bobeche' } end

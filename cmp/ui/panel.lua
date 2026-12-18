@@ -1124,7 +1124,7 @@ local function drawFull()
         local width = imgui.GetWindowSize()
         imgui.GetWindowDrawList():AddRectFilled(
             { x, y }, { x + width, y + headerHeight[hasPet] },
-            tm.u32(background), tm.s(6), ImDrawFlags_RoundCornersTop or 0)
+            tm.u32(background), tm.s(6), (rawget(_G, 'ImDrawFlags_RoundCornersTop') or 0))
     end
     drawHeader(pet, overload)
     local _, headerEnd = imgui.GetCursorScreenPos()

@@ -100,6 +100,9 @@ Puppetmaster panel goes:
 - **What is on the pet**: buffs on the left and debuffs on the right, the same strip the
   automaton gets.
 - **What the pet is fighting**, and that mob's HP.
+- **Idle pet alert.** While you are engaged and your jug or charmed pet is out but not
+  fighting anything, the row with its name flashes red and black, as the Puppetmaster
+  panel's header does for an idle automaton.
 - **Your recasts for that job**, in the same grid of boxes as above. Beastmaster: Call
   Beast, Charm, Gauge, Tame, Reward, Sic (or Ready), Feral Howl, Killer Instinct,
   Familiar. Summoner: Blood Pact: Rage and Ward, Astral Flow. Dragoon: Call Wyvern,

@@ -98,9 +98,35 @@ local function timerText(t)
     end
 end
 
+-- The idle-pet alert, as the Puppetmaster panel has it: while you are
+-- engaged and your jug or charmed pet is out but fighting nothing, the name
+-- row flashes red and black once a second. The row's height comes from the
+-- last frame, so the fill goes down before the text.
+local ALERT_RED, ALERT_BLACK = { 0.65, 0, 0, 1 }, { 0, 0, 0, 1 }
+local alertAt, alertHeight
+
+local function idleAlert(v)
+    local player = (v.kind == 'jug' or v.kind == 'charmed') and v.pet ~= nil
+                   and tm.demo == nil and GetPlayerEntity()
+    if not (player and player.Status == 1 and tm.petTarget == 0) then
+        alertAt = nil
+        return nil
+    end
+    local now = os.clock()
+    alertAt = alertAt or now
+    return math.floor(now - alertAt) % 2 == 0 and ALERT_RED or ALERT_BLACK
+end
+
 local function body(v)
     local pet = v.pet
     if pet ~= nil then
+        local wx, wy = imgui.GetWindowPos()
+        local background = idleAlert(v)
+        if background and alertHeight then
+            imgui.GetWindowDrawList():AddRectFilled({ wx, wy },
+                { wx + imgui.GetWindowSize(), wy + alertHeight },
+                tm.u32(background), tm.s(6), (rawget(_G, 'ImDrawFlags_RoundCornersTop') or 0))
+        end
         tm.head(COL_TEXT, pet.name or 'pet')
         if pet.dist ~= nil then
             imgui.SameLine(0, tm.s(6))
@@ -112,10 +138,13 @@ local function body(v)
             tagText(v.kind)
         end
         timerText(v.timer)
+        local _, rowEnd = imgui.GetCursorScreenPos()
+        alertHeight = rowEnd - wy - imgui.GetStyle().ItemSpacing.y / 2
         vitals(pet, (pet.mpp or 0) > 0)
         petStatusStrip()
         tm.targetRow()
     elseif v.kind ~= nil then
+        alertAt = nil
         -- out, but too far for the client to draw: nothing to read
         tm.text('text', COL_DIM, 'Pet Out of Range')
     else

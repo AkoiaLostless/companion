@@ -55,6 +55,24 @@ do
     check('pets: tagged as a jug', saw('Jug'), true)
     check('pets: the jug clock starts full', saw('30:00'), true)
     check('pets: no MP bar for a jug with no MP', saw('MP'), false)
+    -- Engaged with the jug fighting nothing: the name row flashes (one more
+    -- filled rect, from the second frame, once the row's height is known).
+    local idleRects, petTargetWas = countExact('RECT'), tm.petTarget
+    tm.petTarget = 0
+    world.playerStatus = 1
+    frame('pets: engaged, jug idle')
+    frame('pets: engaged, jug idle, row measured')
+    check('pets: idle jug flashes while you are engaged', countExact('RECT'), idleRects + 1)
+    tm.petTarget = 0x01000123
+    frame('pets: engaged, jug fighting')
+    check('pets: no flash once the jug has a target', countExact('RECT'), idleRects)
+    tm.petTarget = 0
+    world.playerStatus = 0
+    frame('pets: not engaged')
+    check('pets: no flash when you are not engaged', countExact('RECT'), idleRects)
+    tm.petTarget = petTargetWas
+    tm.targetGone.at, tm.targetGone.id, tm.targetGone.checkAt = nil, nil, nil
+    tm.mobScanAt, tm.mobIndexFor, tm.mobIndex = nil, nil, nil
     check('pets: TP', saw('TP'), true)
     check('pets: Call Beast counting, as a list row', saw('3:20'), true)
     check('pets: ...named', saw('Call Beast'), true)
