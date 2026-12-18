@@ -296,7 +296,7 @@ package.preload['imgui'] = function()
         'SetCursorPosY','SetCursorPos','GetCursorPosX','GetCursorPosY','OpenPopup','CloseCurrentPopup',
         'IsItemClicked','IsItemActive','IsMouseDoubleClicked','ProgressBar','Image','ImageButton',
         'PlotLines','PlotHistogram','CalcTextSize','GetStyle','GetContentRegionAvail',
-        'GetWindowPos','GetWindowSize','GetItemRectMin','GetItemRectMax','IsItemHovered',
+        'GetWindowPos','GetWindowSize','IsWindowHovered','IsMouseClicked','GetItemRectMin','GetItemRectMax','IsItemHovered',
         'GetWindowDrawList','GetFontSize','SetWindowFontScale','PushFont','PopFont','PushID','PopID',
         'AlignTextToFramePadding','BulletText','Bullet','LabelText','RadioButton','ColorEdit3',
         'ColorEdit4','InputFloat','DragInt','DragFloat','Columns','NextColumn','SetColumnWidth',

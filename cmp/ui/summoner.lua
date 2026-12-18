@@ -106,6 +106,7 @@ local function settings(width)
         config.smn_dials = dials[1]
         changed = true
     end
+    if not config.smn_dials then changed = tm.styleBoxes() or changed end
     local mp = { config.smn_show_mp }
     if imgui.Checkbox('Show avatar MP', mp) then
         config.smn_show_mp = mp[1]

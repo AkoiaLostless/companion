@@ -73,6 +73,30 @@ do
     tm.petTarget = petTargetWas
     tm.targetGone.at, tm.targetGone.id, tm.targetGone.checkAt = nil, nil, nil
     tm.mobScanAt, tm.mobIndexFor, tm.mobIndex = nil, nil, nil
+
+    -- The cooldowns' style is saved per main job: the right-click menu on
+    -- BST, then DRG, then back.
+    check('style: the menu offers the list switch', sawExact('CHK:Cooldowns as a list'), true)
+    clicks['Cooldowns as a list'] = true
+    frame('style: list off on BST')
+    check('style: list off on BST', config.cd_list, false)
+    check('style: remembered for BST', config.job_style[BST].cd_list, false)
+    world.mainjob = DRG
+    frame('style: DRG, never set')
+    check('style: a job never set keeps the current style', config.cd_list, false)
+    clicks['Cooldowns as a list'] = true
+    frame('style: list on for DRG')
+    check('style: remembered for DRG', config.job_style[DRG].cd_list, true)
+    world.mainjob = BST
+    frame('style: back on BST')
+    check('style: BST gets its own style back', config.cd_list, false)
+    api.saveSettings()
+    config.job_style = {}
+    api.loadSettings()
+    check('style: BST style survives a reload', config.job_style[BST].cd_list, false)
+    check('style: DRG style survives a reload', config.job_style[DRG].cd_list, true)
+    config.job_style, config.cd_list = {}, true
+    frame('style: list back on')
     check('pets: TP', saw('TP'), true)
     check('pets: Call Beast counting, as a list row', saw('3:20'), true)
     check('pets: ...named', saw('Call Beast'), true)

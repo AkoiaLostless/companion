@@ -52,6 +52,9 @@ one HUD for every pet.
   off), and **hide when ready** leaves a ready one out (Settings tab, **display**).
   Turning **as a list** off goes back to Clockwork's icon cells and dials; the compact
   strip always uses those, since it has no room for names.
+  **as a list** and **as dials** are saved for each main job: change them on PUP and
+  your BST, SMN and DRG windows keep their own. On a pet window, right-click it for the
+  same two switches (on Summoner they are in the dashboard's Settings).
 - **Stats from your maneuvers.** Directly under Cooldowns, a **Stats** line lists what
   your maneuvers are adding through your attachments right now (ATT +6%, STR +4 and so
   on), so it is always in the same place. It only appears while a maneuver is adding
@@ -222,6 +225,7 @@ Companion writes these under your Ashita config directory:
   Unknown keys and wrong types are ignored. The one thing saved here that is not a
   display key is `stat_<Element>` — your own stat for that maneuver, from `/cmp stat`.
   `profile_<1-3>_smn_*` lines hold the Summoner dashboard's saved layouts.
+  `cd_list_job<N>` and `cd_dials_job<N>` hold the cooldowns' style for each main job.
 - `config/addons/companion/<Character>_YYYY.MM.DD.jsonl` — the log, one JSON object per
   line. Off by default: turn it on from the Settings tab.
 - `config/addons/companion/sets/<name>.txt` — saved attachment sets, one item name per

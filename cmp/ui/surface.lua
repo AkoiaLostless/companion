@@ -1050,6 +1050,24 @@ end
 -- with no label. Each of its lines needs an item that is not SameLine to begin
 -- it - lineStart, which is the rail's slot - and then is placed like the rest.
 -- `rows` defaults to tm.jaRows; the other pet jobs' window hands its own.
+-- The cooldowns' style switches for the pet windows' menus, saved for the
+-- main job you are on (tm.jobStyle). Answers true when one changed.
+tm.styleBoxes = function()
+    local changed = false
+    for _, s in ipairs({ { 'Cooldowns as a list', 'cd_list' }, { 'Cooldowns as dials', 'cd_dials' } }) do
+        local v = { config[s[2]] and true or false }
+        if imgui.Checkbox(s[1], v) then
+            config[s[2]] = v[1]
+            changed = true
+        end
+    end
+    if changed then
+        tm.saveJobStyle()
+        tm.saveSettings()
+    end
+    return changed
+end
+
 tm.jaGrid = function(x0, width, lineStart, rows)
     rows = rows or tm.jaRows
     if #rows == 0 then return end

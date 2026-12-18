@@ -69,6 +69,10 @@ local config =
     -- Set it in game with `/cmp stat <element> <number|now|off>`, which
     -- remembers it in settings.txt; editing it here is the same thing without
     -- the file. Dark is ignored - it compares MP, which is read live.
+    -- The cooldowns' style (as a list, as dials) per main job, by job id:
+    -- { [18] = { cd_list = true, cd_dials = false } }. Saved as
+    -- cd_list_job18 / cd_dials_job18; see tm.jobStyle (cmp/settings.lua).
+    job_style = {},
     stat_check =
     {
         Fire = nil,      -- STR

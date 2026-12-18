@@ -130,6 +130,28 @@ local function decode(spec, value)
     end
 end
 
+-- The cooldowns' style follows your main job: the switches as you last set
+-- them on that job come back when you change to it. A job never set keeps
+-- whatever is on now.
+local STYLE_KEYS = { 'cd_list', 'cd_dials' }
+local styleJob
+tm.jobStyle = function(main)
+    if main == nil or main == 0 or main == styleJob then return end
+    styleJob = main
+    local st = config.job_style[main]
+    if st == nil then return end
+    for _, k in ipairs(STYLE_KEYS) do
+        if st[k] ~= nil then config[k] = st[k] end
+    end
+end
+-- After a style switch changes: remember it for the job you are on.
+tm.saveJobStyle = function()
+    if styleJob == nil then return end
+    local st = {}
+    for _, k in ipairs(STYLE_KEYS) do st[k] = config[k] end
+    config.job_style[styleJob] = st
+end
+
 tm.settingsPath = function()
     return ('%s/config/addons/companion/settings.txt'):format(tm.installRoot())
 end
@@ -155,6 +177,17 @@ tm.saveSettings = function()
                     if profile[key] ~= nil then
                         lines[#lines + 1] = ('profile_%d_%s = %s\n'):format(slot, key, tostring(profile[key]))
                     end
+                end
+            end
+        end
+        local jobs = {}
+        for job in pairs(config.job_style) do jobs[#jobs + 1] = job end
+        table.sort(jobs)
+        for _, job in ipairs(jobs) do
+            for _, k in ipairs(STYLE_KEYS) do
+                local v = config.job_style[job][k]
+                if v ~= nil then
+                    lines[#lines + 1] = ('%s_job%d = %s\n'):format(k, job, tostring(v))
                 end
             end
         end
@@ -185,6 +218,7 @@ tm.loadSettings = function()
         local f = io.open(tm.settingsPath(), 'r')
         if f == nil then return false end
         smnProfiles = {}
+        config.job_style = {}
         for line in f:lines() do
             local k, v = line:match('^%s*([%w_]+)%s*=%s*(.-)%s*$')
             local spec = k and PERSIST[k] or nil
@@ -199,6 +233,14 @@ tm.loadSettings = function()
             elseif spec ~= nil then
                 local value = decode(spec, v)
                 if value ~= nil then config[k] = value end
+            elseif k and k:match('^cd_%a+_job%d+$') then
+                local key, job = k:match('^(cd_%a+)_job(%d+)$')
+                job = tonumber(job)
+                if (key == 'cd_list' or key == 'cd_dials') and job >= 1 and job <= 22
+                   and (v == 'true' or v == 'false') then
+                    config.job_style[job] = config.job_style[job] or {}
+                    config.job_style[job][key] = (v == 'true')
+                end
             elseif k then
                 local slot, key = k:match('^profile_([123])_(smn_%w[%w_]*)$')
                 local profileSpec = key and PERSIST[key]
@@ -265,6 +307,7 @@ end
 tm.restoreDefaults = function()
     for k, v in pairs(DEFAULTS) do config[k] = v end
     for _, el in ipairs(STAT_KEYS) do config.stat_check[el] = STAT_DEFAULTS[el] end
+    config.job_style = {}
     tm.refreshStatChecks()
     tm.sidebarInvalidate()
     tm.saveSettings()

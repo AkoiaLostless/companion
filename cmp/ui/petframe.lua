@@ -154,6 +154,14 @@ local function body(v)
         imgui.Separator()
         tm.jaGrid(nil, nil, nil, v.rows)
     end
+    -- Right-click the window: how the cooldowns draw on this job.
+    if imgui.IsWindowHovered() and imgui.IsMouseClicked(1) then
+        imgui.OpenPopup('cmp_pet_style')
+    end
+    if imgui.BeginPopup('cmp_pet_style') then
+        tm.styleBoxes()
+        imgui.EndPopup()
+    end
 end
 
 -- The panel's look and window, at the pet window's width. hudInner() and
